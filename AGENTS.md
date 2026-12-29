@@ -22,12 +22,24 @@ npm install                # deps (needs Redis running — see docker-compose.ym
 npm run dev                 # dev server, port 5050 (nodemon)
 npm run build:css           # compile Sass once
 npm run watch:css           # compile Sass on change
-npm test                    # mocha, test/**
+npm test                    # mocha (test/**, not semver_*), then node --test for test/semver_*
 npm run lint                 # eslint
 docker-compose up           # app + Redis via Docker
 ```
 
 CI (`.github/workflows/ci.yml`) runs `npm run lint` and `npm test` on every push/PR.
+
+One semver test file: `NODE_OPTIONS=--disable-warning=MODULE_TYPELESS_PACKAGE_JSON node --test test/semver_<name>.test.js`.
+
+## Releases
+
+- A merge to `main` releases a version. The Release workflow (`.github/workflows/release.yml`, `script/semver/`) stamps `package.json`, `package-lock.json` and `CHANGELOG.md` in a `Release X.Y.Z` commit, tags it `X.Y.Z` (no `v`), moves the major tag `X` and creates a GitHub Release.
+- A branch never bumps the version or edits `CHANGELOG.md`. It adds one fragment, `changelog.d/<branch-slug>.md`, with a `level` (format in `changelog.d/README.md`). No fragment means a patch that lists the commit subjects since the last release.
+- Each release moves the major tag (`1`) to the newest release of its major. A clone that holds it fetches tags with `--force`.
+- The Release job passes the token through a masked http `extraheader`, never `git remote set-url`. `script/semver/bin/release.js` refuses to run outside GitHub Actions.
+- `script/semver/` is copied byte for byte from herdr-space-finder at tag `0.11.1`; only `rules.js` (no surface rule) is activeplay's own. Fix a bug in the reference first, then copy again.
+- `npm test` parses every fragment and fails on a `CHANGELOG.md` heading newer than `package.json`.
+- Adding a ruleset or branch protection on `main` needs GitHub Actions as a bypass actor, or the release push fails.
 
 ## Gotchas
 

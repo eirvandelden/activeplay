@@ -1,6 +1,6 @@
 {
   "name": "activeplay",
-  "version": "0.6.3",
+  "version": "1.0.0",
   "description": "Realtime server for City of Brass",
   "license": "MIT",
   "author": "Daniel <embersdev@gmail.com>",
@@ -12,8 +12,8 @@
     "dev": "PORT=${PORT:-5050} nodemon app.js",
     "build:css": "gulp sass",
     "watch:css": "gulp sass:watch",
-    "lint": "eslint --no-error-on-unmatched-pattern app.js gulpfile.js lib/**/*.js routes/**/*.js servers/**/*.js src/js/**/*.js src/js/**/*.mjs test/**/*.js test/**/*.mjs",
-    "test": "mocha test --recursive",
+    "lint": "eslint --no-error-on-unmatched-pattern app.js gulpfile.js lib/**/*.js routes/**/*.js servers/**/*.js src/js/**/*.js src/js/**/*.mjs test/**/*.js test/**/*.mjs 'script/**/*.js' 'test/semver_*.js'",
+    "test": "mocha test --recursive --ignore 'test/semver_*' && NODE_OPTIONS=--disable-warning=MODULE_TYPELESS_PACKAGE_JSON node --test test/semver_*.test.js",
     "start": "node app.js"
   },
   "engines": {
